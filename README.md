@@ -10,18 +10,18 @@ To set up the environment for the experiment, run the following command:
 ./init.py
 ```
 
-This will create a `regret` folder where the results of the experiment will be saved.
+This will create a `regrets` folder where the results of the experiment will be saved.
 
 # Datasets
 This project is designed to handle the MNIST and CIFAR-10 datasets. 
-To download a preprocessed version of one of these datasets, 
-use the following command :
+To build the preprocessed version of one of these datasets (label in the first column,
+pixels scaled to [0, 1], all training images sorted by label), use the following command:
 
 ```bash
 ./download_dataset.py mnist
 ./download_dataset.py cifar10
 ```
-Make sure to place the downloaded dataset file in the `dataset` directory.
+The script downloads the raw training set and writes `dataset/sorted_mnist.csv` or `dataset/sorted_cifar10.csv`.
 
 # Configuration
 The `config` directory contains configuration files for the experiment:
@@ -30,7 +30,7 @@ The `config` directory contains configuration files for the experiment:
 - `graph.conf`: This file contains information about the type of graph to be used in the experiment and the number of nodes in the graph.
 
 
-To modify the configuration parameters, you can use the `modify_config.sh` script as follows:
+To modify the configuration parameters, you can use the `modify_config.py` script as follows:
 
 ```bash
 ./modify_config.py [parameter] [value]
@@ -42,7 +42,7 @@ To modify the configuration parameters, you can use the `modify_config.sh` scrip
 - `trials` : Modifies the number of restarts.
 - `g` : Modifies the type and size of the graph to be used in the experiment.
 
-Here are some examples of how to use the modify_config.sh script:
+Here are some examples of how to use the modify_config.py script:
 
 For example, to modify the batch size to 20, you can use the following command:
 
@@ -72,7 +72,7 @@ To specify a grid graph of 5 rows and 10 columns (50 nodes), you can use the fol
 ```
 
 ## Switching Datasets
-To switch the dataset for the experiment, you can use the `modify_config.sh` script as follows:
+To switch the dataset for the experiment, you can use the `modify_config.py` script as follows:
 
 ```bash
 ./modify_config.py [dataset]
@@ -132,7 +132,7 @@ reg = 100
 ```
 
 ## Switching Algorithms
-By default, the algorithm that is used in the experiment is RWMFW with decentralized settings. If you want to compare with MFW and run the same experiment in centralized settings, you can switch algorithms using the `modify_config.sh` script as follows:
+By default, the algorithm that is used in the experiment is RWMFW with decentralized settings. If you want to compare with MFW and run the same experiment in centralized settings, you can switch algorithms using the `modify_config.py` script as follows:
 
 ```bash
 ./modify_config.py algo [algorithm]
@@ -160,4 +160,4 @@ To run the experiment with the desired parameters, use the following command:
 ```bash
 ./launch_experiment.py
 ```
-The results of the experiment will be saved in the `regret` folder.
+The results of the experiment will be saved in the `regrets` folder.
