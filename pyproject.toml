@@ -3,7 +3,7 @@ name = "simrwmfw"
 version = "1.0.0"
 description = "Simulation of Random Walk Meta Frank-Wolfe for decentralized online multiclass logistic regression"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "matplotlib>=3.7"]
 
 [project.optional-dependencies]
