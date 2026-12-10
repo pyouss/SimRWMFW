@@ -3,7 +3,7 @@
 import os
 import importlib
 
-dependencies = ['scipy', 'configparser', 'numpy', 'pandas', 'matplotlib', 'unittest', 'mat73']
+dependencies = ['scipy', 'numpy', 'pandas', 'matplotlib']
 
 def check_and_install(dependencies):
     for package in dependencies:

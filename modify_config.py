@@ -439,10 +439,6 @@ if __name__ == "__main__":
             if sys.argv[2].upper() == "RWMFW":
                 # Modify the parameters for the RWMFW algorithm
                 modified = modify_rwmfw()
-            # If the second argument is 'DMFW'
-            if sys.argv[2].upper() == "DMFW":
-                # Modify the parameters for the DMFW algorithm
-                modified = modify_dmfw()
         # If any modification was made
         if modified :
             # Update the configuration files
