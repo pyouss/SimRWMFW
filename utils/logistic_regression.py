@@ -20,8 +20,8 @@ def compute_gradient(x, x_data, y_data):
     data_size = x_data.shape[1]
     # Compute the linear combination of the data and model parameters
     z = x.T @ x_data
-    # Compute the softmax function
-    tmp_exp = np.exp(z)
+    # Compute the softmax function (shifted by the column max to avoid overflow)
+    tmp_exp = np.exp(z - np.max(z, axis=0))
     tmp_denominator = np.sum(tmp_exp, axis=0)
     tmp_exp = tmp_exp / tmp_denominator
     # Compute the gradient
@@ -67,8 +67,8 @@ def loss(x, x_data, y_data):
     data_size = x_data.shape[1]
     # Compute the logits
     z = x.T @ x_data
-    # Compute the exponentiated logits
-    tmp_exp = np.exp(z)
+    # Compute the exponentiated logits (shifted by the column max to avoid overflow)
+    tmp_exp = np.exp(z - np.max(z, axis=0))
     # Compute the numerator of the cross-entropy loss
     tmp_numerator = tmp_exp[y_data, range(data_size)]
     # Return the mean of the cross-entropy loss

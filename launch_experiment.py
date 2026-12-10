@@ -5,13 +5,12 @@ import time
 import random
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")  # save figures without needing a display
 import matplotlib.pyplot as plt
-from pylab import figure, axes, title
-from unittest import result
+from pylab import figure
 from configparser import ConfigParser
-from scipy.sparse import csr_matrix
 from scipy.sparse import lil_matrix
-import mat73
 import utils.logistic_regression as log_r
 from utils.create_graph import transition_matrix, graph_name
 import utils.create_graph as cg
@@ -77,7 +76,7 @@ shape = (f, c)
 path = f"dataset/{dataset}"
 data = pd.read_csv(path, header=None).to_numpy()
 y_data = np.zeros(data.shape[0], dtype=int)
-x_data = data[:, 1:].T
+x_data = np.ascontiguousarray(data[:, 1:].T)  # contiguous: BLAS is ~30x slower on the transposed view
 y_data = data[:, 0].astype('int64')
 
 
@@ -188,23 +187,10 @@ def next_agent(P, i):
     """
     # Extract the indices of the non-zero elements of the i-th row of P
     nz_P = P[i,:].nonzero()[0]
-    
-    # Generate a random number uniformly from the interval [0,1)
-    r = np.random.rand()
-    
-    # Set the cumulative probability to the first non-zero element of the i-th row of P
-    p = P[i, nz_P][0]
-    
-    # Iterate over the non-zero elements of the i-th row of P
-    for k in range(len(nz_P)):
-        # If the random number is less than the cumulative probability, return the index of the corresponding agent
-        if r < p:
-            return nz_P[k]
-        # Otherwise, add the current probability to the cumulative probability and continue to the next element
-        p += P[i, nz_P][k]
-    
-    # If the loop completes, return the index of the last agent in the list of non-zero elements
-    return nz_P[k]
+    probs = P[i, nz_P]
+
+    # Sample a neighbour according to its transition probability
+    return nz_P[np.random.choice(len(nz_P), p=probs / probs.sum())]
 
 
 def update_x(x, v, eta_coef, eta_exp, t):
@@ -294,15 +280,15 @@ def MFW():
             v = log_r.lmo(o[l]*reg+noise,r)
             
             # Perform variance reduction
-            g = (1-rho_l) * g + rho_l * compute_stoch_gradient_online(x,t,4)
+            g = (1-rho_l) * g + rho_l * compute_gradient_online(x,t)
             o[l] = o[l] + g
-            
+
             # Update x using the learning rate
             x = x + eta_l * (v - x)
-        
+
         # Append the optimized value of x at this time step to the list of results
         res[t] = x
-    
+
     # Return the list of optimized values of x
     return res
 
@@ -434,7 +420,8 @@ def result_path():
         A string representing the pathname for the results.
     """
     # Construct the pathname using the algorithm name, graph name, data name, batch size, number of nodes, number of time steps, and number of levels
-    path = f"{algo.lower()}-{graph_name}-{dataname}-batch_size{str(batch_size)}-N{str(num_nodes)}-T{str(T)}-L{str(L)}"
+    run_graph = "centralized" if algo.upper() == "MFW" else graph_name
+    path = f"{algo.lower()}-{run_graph}-{dataname}-batch_size{str(batch_size)}-N{str(num_nodes)}-T{str(T)}-L{str(L)}"
     
     # Return the pathname
     return path
@@ -509,7 +496,7 @@ def save_regret_file(regret, regret_file_name):
     print(f"The regret is in the file: {regret_file_name}.csv")
 
 
-def compute_offline_optimal(t=T,available=False, optimal_file = None):
+def compute_offline_optimal(t=T-1,available=False, optimal_file = None):
     """
     Compute the offline optimal solution at time t. If the `available` flag is set to True and an `optimal_file` is provided, 
     the offline optimal solution will be read from the file. Otherwise, the offline optimal solution will be computed using the 
@@ -610,8 +597,6 @@ def main():
         if algo.upper() == "RWMFW":
             online_output = RWMFW(transition_matrix)
         elif algo.upper() == "MFW":
-            graph_name = "centralized"
-            num_does = 1
             online_output = MFW()
         else:
             algorithms = {"mfw", "rwmfw"}

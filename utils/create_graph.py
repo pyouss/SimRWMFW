@@ -1,4 +1,4 @@
-#!/bin/usr/python3
+#!/usr/bin/python3
 
 # Import necessary libraries and modules
 import os
@@ -175,8 +175,8 @@ def two_param_graph():
         A tuple containing a boolean indicating success and the name of the graph.
     """
     # Get the number of nodes from the graph parameters
-    n0 = graph_param["n0"]
-    n1 = graph_param["n1"]
+    n0 = int(graph_param["n0"])
+    n1 = int(graph_param["n1"])
     # Ensure that n0 <= n1
     if n0 > n1:
         temp = n0
@@ -212,4 +212,4 @@ else:
 if __name__ == "__main__":
 	print(graph_name)
 	print(G)
-	print(P)
+	print(transition_matrix)
