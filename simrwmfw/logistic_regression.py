@@ -37,7 +37,7 @@ def lmo(o, r):
     """Linear minimization oracle over {x : ||x[:, j]||_1 <= r for every column j}.
 
     Returns argmin_v <o, v>: a vertex of each column's L1 ball, i.e. -r * sign(o) at
-    the entry where |o| is largest, and zeros elsewhere.
+    the entry where ``|o|`` is largest, and zeros elsewhere.
     """
     res = np.zeros(o.shape)
     cols = np.arange(o.shape[1])

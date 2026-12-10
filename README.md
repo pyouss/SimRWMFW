@@ -1,6 +1,6 @@
 # RWMFW: decentralized online multiclass logistic regression
 
-[![tests](https://github.com/pyouss/SimRWMFW/actions/workflows/tests.yml/badge.svg)](https://github.com/pyouss/SimRWMFW/actions/workflows/tests.yml)
+[![tests](https://github.com/pyouss/SimRWMFW/actions/workflows/tests.yml/badge.svg)](https://github.com/pyouss/SimRWMFW/actions/workflows/tests.yml) [![docs](https://github.com/pyouss/SimRWMFW/actions/workflows/docs.yml/badge.svg)](https://pyouss.github.io/SimRWMFW/)
 
 This project simulates **Random Walk Meta Frank-Wolfe (RWMFW)**, a decentralized online
 optimization algorithm, on multiclass logistic regression over MNIST and CIFAR-10. It
@@ -121,6 +121,24 @@ class arriving.
 On a busy machine, multithreaded BLAS can make runs several times slower; setting
 `OPENBLAS_NUM_THREADS=1` (or `OMP_NUM_THREADS=1`) before launching usually helps.
 
+## Theory and documentation
+
+The `docs/` folder holds a Sphinx site, published at
+https://pyouss.github.io/SimRWMFW/ (built from `main`). It covers the problem setting, the algorithms as
+implemented here, a regret bound for RWMFW with full proofs, and the references. The
+analysis comes from Chapter 3 of the thesis
+[*Online learning at the edge*](https://theses.hal.science/tel-04144552) (P. Youssef, 2023).
+The main result is the bound
+
+    Regret_T = O( R_T + T log K log(nK) / ((1 - λ*) K) ),
+
+where R_T is the oracles' regret and 1 - λ* the spectral gap of the random walk. With K = √T steps per round the regret is O(√T log T log(nT) / (1 - λ*)).
+
+```bash
+python -m pip install -r requirements-docs.txt
+python -m sphinx -b html docs docs/_build/html   # then open docs/_build/html/index.html
+```
+
 ## Project structure
 
 ```
@@ -137,6 +155,7 @@ On a busy machine, multithreaded BLAS can make runs several times slower; settin
 │   ├── datasets.py           dataset download and preprocessing
 │   ├── experiment.py         runs trials and writes results
 │   └── plotting.py           regret plots
+├── docs/                     Sphinx documentation: theory, proofs, references, API
 ├── tests/                    pytest suite on small synthetic problems
 ├── launch_experiment.py      run the configured experiment
 ├── modify_config.py          edit the configuration
@@ -154,5 +173,6 @@ python -m pytest
 
 The tests check the gradient against finite differences, the LMO's optimality, the graphs
 and transition matrices, the random-walk sampling, feasibility and reproducibility of the
-algorithms, and the configuration commands. GitHub Actions runs them on every push and
-pull request.
+algorithms, the configuration commands, and the lemmas of the regret proof
+(`tests/test_theory.py`). GitHub Actions runs them, and builds the documentation, on every
+push and pull request.
